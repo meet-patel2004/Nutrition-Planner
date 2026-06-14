@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriPlan – Smart Nutrition Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════  AUTH SCREEN  ══════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-orb orb-1"></div>
+    <div class="auth-orb orb-2"></div>
+    <div class="auth-orb orb-3"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-icon">🌿</div>
+      <h1 class="brand-name">NutriPlan</h1>
+      <p class="brand-tagline">Track what you eat. Understand your body.</p>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form" class="auth-card">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to your account</p>
+
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" />
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" />
+      </div>
+
+      <div id="login-error" class="form-error hidden"></div>
+      <button class="btn-primary full-width" onclick="handleLogin()">Sign in</button>
+      <p class="auth-switch">No account? <a href="#" onclick="showRegister()">Create one</a></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" class="auth-card hidden">
+      <h2 class="auth-title">Get started</h2>
+      <p class="auth-sub">Create your free account</p>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your name" />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="you@example.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="••••••••" />
+        </div>
+        <div class="field-group">
+          <label>Age</label>
+          <input type="number" id="reg-age" placeholder="25" min="10" max="100" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="reg-weight" placeholder="70" step="0.1" />
+        </div>
+        <div class="field-group">
+          <label>Height (cm)</label>
+          <input type="number" id="reg-height" placeholder="175" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Gender</label>
+          <select id="reg-gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Activity Level</label>
+          <select id="reg-activity">
+            <option value="sedentary">Sedentary</option>
+            <option value="light">Light</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="active">Active</option>
+            <option value="very_active">Very Active</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Your Goal</label>
+        <select id="reg-goal">
+          <option value="lose_weight">Lose Weight</option>
+          <option value="maintain" selected>Maintain Weight</option>
+          <option value="gain_muscle">Gain Muscle</option>
+        </select>
+      </div>
+
+      <div id="register-error" class="form-error hidden"></div>
+      <button class="btn-primary full-width" onclick="handleRegister()">Create Account</button>
+      <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════  MAIN APP  ══════════════════════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon-sm">🌿</span>
+      <span class="brand-name-sm">NutriPlan</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="log" onclick="navigate('log')">
+        <span class="nav-icon">📝</span><span>Daily Log</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="plans" onclick="navigate('plans')">
+        <span class="nav-icon">📅</span><span>Meal Plans</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="foods" onclick="navigate('foods')">
+        <span class="nav-icon">🥗</span><span>Food Library</span>
+      </a></li>
+      <li><a href="#" class="nav-item" data-page="profile" onclick="navigate('profile')">
+        <span class="nav-icon">👤</span><span>Profile</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="user-pill" id="user-pill">
+        <div class="user-avatar" id="nav-avatar">U</div>
+        <span id="nav-user-name">User</span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="menu-btn" onclick="toggleMobileMenu()">☰</button>
+      <span class="mobile-brand">🌿 NutriPlan</span>
+      <button class="btn-logout-sm" onclick="handleLogout()">↩</button>
+    </header>
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h1 id="dash-greeting">Good morning!</h1>
+          <p class="page-sub" id="dash-date"></p>
+        </div>
+      </div>
+
+      <!-- Calorie Ring + Quick Stats -->
+      <div class="dash-hero">
+        <div class="calorie-ring-card">
+          <svg class="ring-svg" viewBox="0 0 200 200">
+            <circle class="ring-bg" cx="100" cy="100" r="80" />
+            <circle class="ring-progress" id="calorie-ring" cx="100" cy="100" r="80"
+              stroke-dasharray="502.65" stroke-dashoffset="502.65" />
+          </svg>
+          <div class="ring-center">
+            <div class="ring-val" id="ring-consumed">0</div>
+            <div class="ring-label">kcal eaten</div>
+            <div class="ring-target" id="ring-target">of 0</div>
+          </div>
+        </div>
+
+        <div class="macro-cards">
+          <div class="macro-card protein">
+            <div class="macro-val" id="dash-protein">0g</div>
+            <div class="macro-label">Protein</div>
+            <div class="macro-bar"><div class="macro-fill" id="dash-protein-bar" style="width:0%"></div></div>
+          </div>
+          <div class="macro-card carbs">
+            <div class="macro-val" id="dash-carbs">0g</div>
+            <div class="macro-label">Carbs</div>
+            <div class="macro-bar"><div class="macro-fill" id="dash-carbs-bar" style="width:0%"></div></div>
+          </div>
+          <div class="macro-card fat">
+            <div class="macro-val" id="dash-fat">0g</div>
+            <div class="macro-label">Fat</div>
+            <div class="macro-bar"><div class="macro-fill" id="dash-fat-bar" style="width:0%"></div></div>
+          </div>
+          <div class="macro-card water">
+            <div class="macro-val" id="dash-water">0 ml</div>
+            <div class="macro-label">Water</div>
+            <div class="macro-bar"><div class="macro-fill water-fill" id="dash-water-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3>Quick Add</h3>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="navigate('log')">📝 Log Food</button>
+          <button class="quick-btn" onclick="addWaterQuick()">💧 +250ml Water</button>
+          <button class="quick-btn" onclick="navigate('plans')">📅 New Meal Plan</button>
+          <button class="quick-btn" onclick="navigate('foods')">🔍 Search Foods</button>
+        </div>
+      </div>
+
+      <!-- Weekly Chart -->
+      <div class="weekly-chart-card">
+        <h3>Weekly Calories</h3>
+        <div class="chart-wrap">
+          <div class="bar-chart" id="weekly-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DAILY LOG PAGE ── -->
+    <section id="page-log" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Daily Log</h1>
+          <p class="page-sub">Track everything you eat today</p>
+        </div>
+        <input type="date" id="log-date-picker" class="date-picker" onchange="loadDailyLog()" />
+      </div>
+
+      <!-- Water Widget -->
+      <div class="water-widget">
+        <div class="water-info">
+          <span class="water-icon">💧</span>
+          <div>
+            <div class="water-amount" id="log-water-amount">0 ml</div>
+            <div class="water-label">Water today (goal: 2000 ml)</div>
+          </div>
+        </div>
+        <div class="water-btns">
+          <button class="btn-water" onclick="logWater(250)">+250ml</button>
+          <button class="btn-water" onclick="logWater(500)">+500ml</button>
+          <button class="btn-water active" onclick="logWater(1000)">+1L</button>
+        </div>
+      </div>
+
+      <!-- Meal Sections -->
+      <div class="meal-sections" id="meal-sections">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Add Food Modal Trigger -->
+      <div id="log-totals-bar" class="totals-bar hidden">
+        <span>Total: <strong id="log-total-cal">0</strong> kcal</span>
+        <span>Protein: <strong id="log-total-pro">0</strong>g</span>
+        <span>Carbs: <strong id="log-total-carbs">0</strong>g</span>
+        <span>Fat: <strong id="log-total-fat">0</strong>g</span>
+      </div>
+    </section>
+
+    <!-- ── MEAL PLANS PAGE ── -->
+    <section id="page-plans" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Meal Plans</h1>
+          <p class="page-sub">Design and save your weekly menus</p>
+        </div>
+        <button class="btn-primary" onclick="openCreatePlanModal()">+ New Plan</button>
+      </div>
+
+      <div id="plans-grid" class="plans-grid">
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p>No meal plans yet.</p>
+          <button class="btn-primary" onclick="openCreatePlanModal()">Create your first plan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOD LIBRARY PAGE ── -->
+    <section id="page-foods" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Food Library</h1>
+          <p class="page-sub">Browse and add custom foods</p>
+        </div>
+        <button class="btn-primary" onclick="openAddFoodModal()">+ Add Custom Food</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="food-search" placeholder="Search foods…" oninput="debounceSearch()" />
+        <select id="food-category" onchange="searchFoods()">
+          <option value="">All categories</option>
+          <option value="grains">Grains</option>
+          <option value="protein">Protein</option>
+          <option value="vegetables">Vegetables</option>
+          <option value="fruits">Fruits</option>
+          <option value="dairy">Dairy</option>
+          <option value="legumes">Legumes</option>
+          <option value="nuts">Nuts & Seeds</option>
+          <option value="oils">Oils</option>
+          <option value="beverages">Beverages</option>
+          <option value="snacks">Snacks</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      <div id="foods-grid" class="foods-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="foods-pagination" class="pagination"></div>
+    </section>
+
+    <!-- ── PROFILE PAGE ── -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <h1>Your Profile</h1>
+      </div>
+
+      <div class="profile-layout">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar">U</div>
+          <h2 id="profile-name">—</h2>
+          <p class="profile-email" id="profile-email">—</p>
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-val" id="p-bmi">—</div><div class="pstat-label">BMI</div></div>
+            <div class="pstat"><div class="pstat-val" id="p-tdee">—</div><div class="pstat-label">TDEE (kcal)</div></div>
+            <div class="pstat"><div class="pstat-val" id="p-target">—</div><div class="pstat-label">Daily Target</div></div>
+          </div>
+        </div>
+
+        <div class="profile-edit-card">
+          <h3>Update Details</h3>
+          <div class="form-row">
+            <div class="field-group"><label>Name</label><input type="text" id="p-name" /></div>
+            <div class="field-group"><label>Age</label><input type="number" id="p-age" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field-group"><label>Weight (kg)</label><input type="number" id="p-weight" step="0.1" /></div>
+            <div class="field-group"><label>Height (cm)</label><input type="number" id="p-height" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field-group">
+              <label>Gender</label>
+              <select id="p-gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Activity Level</label>
+              <select id="p-activity">
+                <option value="sedentary">Sedentary</option>
+                <option value="light">Light</option>
+                <option value="moderate">Moderate</option>
+                <option value="active">Active</option>
+                <option value="very_active">Very Active</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Goal</label>
+            <select id="p-goal">
+              <option value="lose_weight">Lose Weight</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain_muscle">Gain Muscle</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="updateProfile()">Save Changes</button>
+          <div id="profile-success" class="form-success hidden">Profile updated!</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════  MODALS  ══════════════════════════ -->
+
+<!-- Add Food to Log -->
+<div id="modal-log-food" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add to <span id="modal-meal-label">Breakfast</span></h3>
+      <button class="modal-close" onclick="closeModal('modal-log-food')">✕</button>
+    </div>
+    <input type="text" id="modal-food-search" placeholder="Search foods…" oninput="debounceModalSearch()" />
+    <div id="modal-food-results" class="modal-food-list"></div>
+    <div id="modal-selected-food" class="modal-selected hidden">
+      <div class="selected-food-name" id="sel-food-name"></div>
+      <div class="field-group">
+        <label>Quantity (grams)</label>
+        <input type="number" id="sel-food-qty" value="100" min="1" max="2000" />
+      </div>
+      <div class="sel-preview" id="sel-preview"></div>
+      <button class="btn-primary full-width" onclick="confirmLogFood()">Add to Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Meal Plan -->
+<div id="modal-create-plan" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Meal Plan</h3>
+      <button class="modal-close" onclick="closeModal('modal-create-plan')">✕</button>
+    </div>
+    <div class="field-group"><label>Plan Name</label><input type="text" id="plan-name-input" placeholder="e.g. High Protein Week" /></div>
+    <div class="field-group"><label>Date</label><input type="date" id="plan-date-input" /></div>
+    <div class="field-group"><label>Notes (optional)</label><textarea id="plan-notes-input" rows="3" placeholder="Any special notes…"></textarea></div>
+    <button class="btn-primary full-width" onclick="createMealPlan()">Create Plan</button>
+  </div>
+</div>
+
+<!-- Meal Plan Detail -->
+<div id="modal-plan-detail" class="modal-overlay hidden">
+  <div class="modal modal-large">
+    <div class="modal-header">
+      <h3 id="plan-detail-title">Plan Details</h3>
+      <button class="modal-close" onclick="closeModal('modal-plan-detail')">✕</button>
+    </div>
+    <div id="plan-detail-content"></div>
+  </div>
+</div>
+
+<!-- Add Food to Plan -->
+<div id="modal-plan-food" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Food to Plan</h3>
+      <button class="modal-close" onclick="closeModal('modal-plan-food')">✕</button>
+    </div>
+    <div class="field-group">
+      <label>Meal</label>
+      <select id="plan-food-meal">
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="dinner">Dinner</option>
+        <option value="snack">Snack</option>
+      </select>
+    </div>
+    <input type="text" id="plan-food-search" placeholder="Search foods…" oninput="debouncePlanFoodSearch()" />
+    <div id="plan-food-results" class="modal-food-list"></div>
+    <div id="plan-selected-food" class="modal-selected hidden">
+      <div class="selected-food-name" id="plan-sel-food-name"></div>
+      <div class="field-group">
+        <label>Quantity (grams)</label>
+        <input type="number" id="plan-sel-food-qty" value="100" min="1" />
+      </div>
+      <button class="btn-primary full-width" onclick="confirmPlanFood()">Add to Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Custom Food -->
+<div id="modal-add-food" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Custom Food</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-food')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label>Name *</label><input type="text" id="cf-name" placeholder="e.g. Homemade Granola" /></div>
+      <div class="field-group">
+        <label>Category</label>
+        <select id="cf-category">
+          <option value="custom">Custom</option>
+          <option value="grains">Grains</option>
+          <option value="protein">Protein</option>
+          <option value="vegetables">Vegetables</option>
+          <option value="fruits">Fruits</option>
+          <option value="dairy">Dairy</option>
+          <option value="snacks">Snacks</option>
+        </select>
+      </div>
+    </div>
+    <p class="field-note">All values per 100g</p>
+    <div class="form-row">
+      <div class="field-group"><label>Calories (kcal) *</label><input type="number" id="cf-calories" step="0.1" /></div>
+      <div class="field-group"><label>Protein (g) *</label><input type="number" id="cf-protein" step="0.1" /></div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label>Carbs (g) *</label><input type="number" id="cf-carbs" step="0.1" /></div>
+      <div class="field-group"><label>Fat (g) *</label><input type="number" id="cf-fat" step="0.1" /></div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label>Fiber (g)</label><input type="number" id="cf-fiber" step="0.1" value="0" /></div>
+      <div class="field-group"><label>Sodium (mg)</label><input type="number" id="cf-sodium" step="0.1" value="0" /></div>
+    </div>
+    <div id="add-food-error" class="form-error hidden"></div>
+    <button class="btn-primary full-width" onclick="submitCustomFood()">Add Food</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
